@@ -1,4 +1,18 @@
 # created by virtualenv automatically
 venv/
+env/
+.venv/
+
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+pip-wheel-metadata/
+*.egg-info/
+.eggs/
 
 .idea/
+
+*.log
+
