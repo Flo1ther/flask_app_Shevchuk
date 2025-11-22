@@ -1,0 +1,83 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    display: flex;
+    justify-content: space-between; /* pushes items to opposite sides */
+    align-items: center;            /* vertically centers them */
+    padding: 10px 20px;
+    background: #222;
+    color: white;
+}
+
+/*
+.navbar {
+    background: #222;
+    padding: 15px;
+}
+*/
+.navbar a {
+    color: white;
+    margin-right: 15px;
+    text-decoration: none;
+}
+
+main {
+    padding: 20px;
+    padding-bottom: 80px; /* Add extra space at bottom for the fixed footer */
+}
+
+.resume {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.resume > h1 {
+    margin: 20px 0;
+}
+
+.resume-content {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.resume-content > * {
+    margin: 10px;
+}
+
+.resume-data {
+    max-width: 50%;
+}
+
+
+.profile-photo {
+    width: 200px;
+    border-radius: 10px;
+}
+
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    width: 300px;
+}
+
+.contact-form input,
+.contact-form textarea {
+    margin-bottom: 10px;
+    padding: 8px;
+}
+
+.footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background: #f1f1f1;
+    padding: 1rem;
+    text-align: center;
+    margin-top: 20px;
+}

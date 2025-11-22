@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Контакти</h1>
+
+<section>
+    <h2>Зв’язатися зі мною</h2>
+
+    <form action="#" method="post" class="contact-form">
+        <label>Ім’я</label>
+        <input type="text" required>
+
+        <label>Email</label>
+        <input type="email" required>
+
+        <label>Повідомлення</label>
+        <textarea required></textarea>
+
+        <button type="submit">Надіслати</button>
+    </form>
+</section>
+{% endblock %}

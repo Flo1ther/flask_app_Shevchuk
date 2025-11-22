@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="resume">
+    <h1>Моє резюме</h1>
+
+    <div class="resume-content">
+    
+    <section>
+        <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Фото" class="profile-photo">
+        <h1>Шевчук<br>Мирослав</h1>
+    </section>
+
+    <div class="resume-data">
+        <section>
+            <h2>Про себе</h2>
+            <p>Привіт! Мене звати Мирослав, я програміст і спеціалізуюся на розробці веб додатків на Python/Flask. Маю портфоліо з декілько</p>
+        </section>
+
+        <section>
+            <h2>Освіта</h2>
+            <ul>
+                <li>Інженерія програмного забезпечення - поточна</li>
+            </ul>
+        </section>
+
+        <section style="display: flex; gap: 20px;">
+        
+        <section>
+            <h2>Навички</h2>
+            <ul>
+                <li>Комунікація</li>
+                <li>Самоорганізація</li>
+                <li>Адаптивність</li>
+                <li>Вмію швидко приймати рішення</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Технології</h2>
+            <ul>
+                <li>Python</li>
+                <li>HTML/CSS</li>
+                <li>JavaScript</li>
+                <li>Flask</li>
+                <li>SQL</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Досвід роботи / Проєкти</h2>
+            <ul>
+                <li>Stock & Crypto Risk Analyzer — інтерактивний веб-додаток на базі Angular для аналізу та візуалізації рівнів ризику та тенденцій на ринку акцій і криптовалют у режимі реального часу.</li>
+            </ul>
+        </section>
+
+        </section>
+    </div>
+
+    </div>
+</div>
+
+{% endblock %}
