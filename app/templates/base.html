@@ -10,7 +10,11 @@
 
 <header>
     <h1>Myroslav's App</h1>
-    {% include "components/nav.html" %}
+    {% if session.get('user') %}
+        {% include "components/logged_in.html" %}
+    {% else %}
+        {% include "components/not_logged_in.html" %}
+    {% endif %}
 </header>
 
 <main>

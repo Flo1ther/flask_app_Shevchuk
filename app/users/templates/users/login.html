@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<form class="login_form" method="POST">
+    <section>
+        <h2>Login</h2>
+    </section>
+
+    <section>
+        <label>Username:</label>
+        <input type="text" name="username">
+    </section>
+
+    <section>
+        <label>Password:</label>
+        <input type="password" name="password">
+    </section>
+
+    <section>
+        <input type="submit" value="Log In">
+    </section>
+</form>
+
+{% endblock %}
