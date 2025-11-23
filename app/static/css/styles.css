@@ -45,6 +45,15 @@ main {
     padding-bottom: 80px; /* Add extra space at bottom for the fixed footer */
 }
 
+.light_theme {
+
+}
+
+.dark_theme {
+    background-color: #454545;
+    color: white;
+}
+
 .login_form {
     display: flex;
     flex-direction: column;

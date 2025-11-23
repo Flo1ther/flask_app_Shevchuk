@@ -17,9 +17,14 @@
     {% endif %}
 </header>
 
-<main>
-    {% block content %}{% endblock %}
-</main>
+{% if session.get('theme') == 'dark' %}
+    <main class="dark_theme">
+{% else %}
+    <main>
+{% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
 
 <footer>
     {% include "components/footer.html" %}
