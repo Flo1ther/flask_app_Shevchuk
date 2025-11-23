@@ -1,4 +1,4 @@
-# Lab 2
+# Лабораторна робота 2
 Ієрархія проєкту
 ```
 flask_app_shevchuk/
@@ -39,3 +39,33 @@ if __name__ == "__main__":
 
 Робота форми з контактом
 ![Скриншот форми з контактом](lab_data/lab2/contact_screenshot.png "Скриншот форми з контактом")
+
+# Лабораторна робота 3
+## Частина 1
+
+Змінена структура проєкту
+```
+├── app
+│   ├── __init__.py
+│   ├── static
+│   │   ├── css
+│   │   │   └── styles.css
+│   │   └── images
+│   │       └── logo.jpg
+│   ├── templates
+│   │   ├── base.html
+│   │   ├── components
+│   │   │   ├── footer.html
+│   │   │   └── nav.html
+│   │   ├── contacts.html
+│   │   ├── home.html
+│   │   └── resume.html
+│   └── views.py
+├── config.py
+├── README.md
+├── requirements.txt
+└── run.py
+```
+
+Вивід безпомилокової роботи сервісу по переході на різні сторінки
+![Flask Debug Output](lab_data/lab3/flask_debug_output1.png 'Flask Debug Output')
