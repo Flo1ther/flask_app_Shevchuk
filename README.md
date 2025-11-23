@@ -101,3 +101,16 @@ if __name__ == "__main__":
 
 Успішне проходження тестів
 ![Test Screenshot](lab_data/lab3/tests_screenshot.png 'Test Screenshot')
+
+# Лабораторна робота 4
+Форма входу
+![Login Form](lab_data/lab4/login_form_screenshot.png 'Login Form')
+
+Сторінка профілю
+![Profile page](lab_data/lab4/profile_with_working_coockies.png 'Profile page')
+
+Робота з ключами
+![Keys](lab_data/lab4/deleted_coockies.png 'Keys')
+
+Зміна теми
+![Theme switching](lab_data/lab4/dark_theme.png 'Theme switching')
