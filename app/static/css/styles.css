@@ -54,7 +54,7 @@ main {
     color: white;
 }
 
-.login_form {
+.login_form, .contact_form {
     display: flex;
     flex-direction: column;
     align-items: center;

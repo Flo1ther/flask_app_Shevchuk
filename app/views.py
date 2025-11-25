@@ -1,4 +1,6 @@
-from flask import request, redirect, url_for, render_template, abort
+from flask import request, redirect, url_for, render_template, abort, flash, session
+from loguru import logger
+from app.forms import ContactForm
 from . import app
 
 @app.route('/')
@@ -18,8 +20,21 @@ def about():
 
     return render_template('resume.html', agent=agent)
 
-@app.route('/contacts')
+@app.route('/contacts', methods=["GET", "POST"])
 def contacts():
-    agent = request.user_agent
+    form = ContactForm()
 
-    return render_template('contacts.html', agent=agent)
+    if form.validate_on_submit():
+        logger.info(f"{form.name.data} ({form.email.data}): {form.message.data}")
+
+        flash(
+            f"Повідомлення від {form.name.data} ({form.email.data}) успішно надіслано!",
+            "success",
+        )
+
+        return redirect(url_for("contacts"))
+
+    return render_template(
+        "contacts.html",
+        form=form,
+    )

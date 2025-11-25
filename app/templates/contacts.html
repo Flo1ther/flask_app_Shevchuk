@@ -1,22 +1,43 @@
 {% extends "base.html" %}
+{% from "macros/form_macros.html" import render_field %}
+
 
 {% block content %}
-<h1>Контакти</h1>
-
 <section>
-    <h2>Зв’язатися зі мною</h2>
 
-    <form action="#" method="post" class="contact-form">
-        <label>Ім’я</label>
-        <input type="text" required>
 
-        <label>Email</label>
-        <input type="email" required>
+    <form method="POST" novalidate class="contact_form">
 
-        <label>Повідомлення</label>
-        <textarea required></textarea>
+        <section>
+            <h2>Зв’язатися зі мною</h2>
+        </section>
 
-        <button type="submit">Надіслати</button>
+        {{ form.csrf_token }}
+
+        <section>
+            {{ render_field(form.name) }}
+        </section>
+
+        <section>
+            {{ render_field(form.email) }}
+        </section>
+
+        <section>
+            {{ render_field(form.phone) }}
+        </section>
+
+        <section>
+            {{ render_field(form.subject) }}
+        </section>
+
+        <section>
+            {{ render_field(form.message) }}
+        </section>
+
+        <section>
+            {{ form.submit(class="btn") }}
+        </section>
     </form>
+
 </section>
 {% endblock %}
