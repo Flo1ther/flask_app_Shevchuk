@@ -1,4 +1,6 @@
 from flask import render_template, request, redirect, url_for, flash, session, make_response
+from loguru import logger
+from app.forms import LoginForm
 from . import users_bp
 
 VALID_USERNAME = "admin"
@@ -14,22 +16,27 @@ def greetings(name):
 def admin_page():
     return render_template("users/hi.html", role="ADMINISTRATOR", name="ADMINISTRATOR", age=45)
 
-
+logger.add("logs/auth.log", format="{time} {level} {message}", level="INFO")
 @users_bp.route("/login", methods=["GET", "POST"])
 def login():
-    if request.method == "POST":
-        username = request.form.get("username")
-        password = request.form.get("password")
+    form = LoginForm()
 
-        if username == VALID_USERNAME and password == VALID_PASSWORD:
-            session["user"] = username
-            flash("Successfully logged in!", "success")
+    if form.validate_on_submit():
+        logger.info(f"{form.username.data} ({form.password.data}): {form.remember.data}")
+
+        if form.username.data == VALID_USERNAME and form.password.data == VALID_PASSWORD:
+
+            session["user"] = form.username.data
+            flash(
+                f"Вітаю, {form.username.data}! Remember = {form.remember.data}",
+                "success"
+            )
             return redirect(url_for("users.profile"))
         else:
-            flash("Wrong username or password!", "error")
+            flash("Невірні дані!", "error")
             return redirect(url_for("users.login"))
 
-    return render_template("users/login.html")
+    return render_template("users/login.html", form=form)
 
 
 @users_bp.route("/profile")

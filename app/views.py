@@ -20,6 +20,7 @@ def about():
 
     return render_template('resume.html', agent=agent)
 
+logger.add("logs/contact.log", format="{time} {level} {message}", level="INFO")
 @app.route('/contacts', methods=["GET", "POST"])
 def contacts():
     form = ContactForm()

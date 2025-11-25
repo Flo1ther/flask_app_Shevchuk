@@ -114,3 +114,13 @@ if __name__ == "__main__":
 
 Зміна теми
 ![Theme switching](lab_data/lab4/dark_theme.png 'Theme switching')
+
+# Лабораторна робота 5
+Форма контактів
+![Contacts Form](lab_data/lab5/contacts_form.png 'Contacts Form')
+
+Форма контактів
+![Login Form](lab_data/lab5/login_from.png 'Login Form')
+
+Вивід логів
+![Logs](lab_data/lab5/logs_screenshot.png 'Logs')

@@ -1,25 +1,31 @@
 {% extends "base.html" %}
+{% from "macros/form_macros.html" import render_field %}
 
 {% block content %}
 
-<form class="login_form" method="POST">
+<form method="POST" novalidate class="login_form">
     <section>
         <h2>Login</h2>
     </section>
 
+    {{ form.csrf_token }}
+
     <section>
-        <label>Username:</label>
-        <input type="text" name="username">
+        {{ render_field(form.username) }}
     </section>
 
     <section>
-        <label>Password:</label>
-        <input type="password" name="password">
+        {{ render_field(form.password) }}
     </section>
 
     <section>
-        <input type="submit" value="Log In">
+        {{ render_field(form.remember) }}
     </section>
+
+    <section>
+        {{ form.submit(class="btn") }}
+    </section>
+
 </form>
 
 {% endblock %}

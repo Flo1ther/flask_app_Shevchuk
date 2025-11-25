@@ -16,3 +16,10 @@ class ContactForm(FlaskForm):
     )
     message = TextAreaField("Повідомлення", validators=[DataRequired(), Length(min=10)])
     submit = SubmitField("Надіслати")
+
+
+class LoginForm(FlaskForm):
+    username = StringField("Username / Email", validators=[DataRequired()])
+    password = PasswordField("Password", validators=[DataRequired()])
+    remember = BooleanField("Запам’ятати мене")
+    submit = SubmitField("Увійти")
