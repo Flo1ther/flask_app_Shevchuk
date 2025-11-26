@@ -1,27 +1,27 @@
 from flask import request, redirect, url_for, render_template, abort, flash, session
 from loguru import logger
 from app.forms import ContactForm
-from . import app
+from . import main_bp
 
-@app.route('/')
+@main_bp.route('/')
 def main():
     return render_template('base.html')
 
-@app.route('/homepage')
+@main_bp.route('/homepage')
 def home():
     """ View for the home page """
     agent = request.user_agent
 
     return render_template('home.html', agent=agent)
 
-@app.route('/resume')
+@main_bp.route('/resume')
 def about():
     agent = request.user_agent
 
     return render_template('resume.html', agent=agent)
 
 logger.add("logs/contact.log", format="{time} {level} {message}", level="INFO")
-@app.route('/contacts', methods=["GET", "POST"])
+@main_bp.route('/contacts', methods=["GET", "POST"])
 def contacts():
     form = ContactForm()
 
@@ -33,7 +33,7 @@ def contacts():
             "success",
         )
 
-        return redirect(url_for("contacts"))
+        return redirect(url_for("main.contacts"))
 
     return render_template(
         "contacts.html",
