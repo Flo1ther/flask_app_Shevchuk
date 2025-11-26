@@ -124,3 +124,25 @@ if __name__ == "__main__":
 
 Вивід логів
 ![Logs](lab_data/lab5/logs_screenshot.png 'Logs')
+
+# Лабораторна робота 6
+Додавання допису
+![](lab_data/lab6/add_post.png)
+
+Всі дописи
+![](lab_data/lab6/all_posts.png)
+
+Деталі допису
+![](lab_data/lab6/post_details.png)
+
+Зміна допису
+![](lab_data/lab6/edit_post.png)
+
+Видалення допису
+![](lab_data/lab6/deleting_post.png)
+
+Сторінка після видалення допису
+![](lab_data/lab6/after_deletion.png)
+
+Успішне проходження тестів
+![](lab_data/lab6/tests.png)

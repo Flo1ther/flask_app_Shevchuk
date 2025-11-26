@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('posts.static', filename='css/posts.css') }}">
+{% endblock %}
+
+{% block content %}
+<article>
+    <h1>{{ post.title }}</h1>
+    
+    <div class="post-meta">
+        <span>Category: {{ post.category }}</span> | 
+        <span>Date: {{ post.posted.strftime('%d.%m.%Y %H:%M') }}</span> | 
+        <span>Author: {{ post.author }}</span> | 
+        <span>Status: {% if post.is_active %}Visible{% else %}Hidden{% endif %}</span>
+    </div>
+
+    <div style="margin: 20px 0;">
+        <p>{{ post.content }}</p>
+    </div>
+
+    <div>
+        <a href="{{ url_for('posts.update_post', id=post.id) }}" class="btn btn-warning">Edit</a>
+        <a href="{{ url_for('posts.delete_post', id=post.id) }}" class="btn btn-danger">Delete</a>
+        <a href="{{ url_for('posts.posts') }}" class="btn">Back to Posts</a>
+    </div>
+</article>
+{% endblock %}

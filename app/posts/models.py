@@ -1,7 +1,6 @@
 from datetime import datetime
-from flask_sqlalchemy import SQLAlchemy
 
-db = SQLAlchemy()
+from app.models import db
 
 class Post(db.Model):
     __tablename__ = "posts"
@@ -14,6 +13,8 @@ class Post(db.Model):
         db.Enum('news', 'publication', 'tech', 'other', name='post_category'),
         nullable=False
     )
+    is_active = db.Column(db.Boolean, default=True)
+    author = db.Column(db.String(20), default='Anonymous')
 
     def __repr__(self):
         return f"<Post id={self.id} title={self.title!r} category={self.category}>"
