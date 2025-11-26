@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "macros/form_macros.html" import render_field %}
+
+{% block content %}
+
+<h2>{{ title }}</h2>
+
+<form method="POST" novalidate>
+    {{ form.csrf_token }}
+
+    <section>
+        {{ render_field(form.name) }}
+    </section>
+
+    <section>
+        {{ render_field(form.price) }}
+    </section>
+
+    <section>
+        {{ render_field(form.category_id) }}
+    </section>
+
+    <section>
+        {{ render_field(form.active) }}
+    </section>
+
+    <section>
+        {{ form.submit(class="btn") }}
+        <a href="{{ url_for('products.products') }}" class="btn">Cancel</a>
+    </section>
+</form>
+
+{% endblock %}

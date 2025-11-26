@@ -146,3 +146,17 @@ if __name__ == "__main__":
 
 Успішне проходження тестів
 ![](lab_data/lab6/tests.png)
+
+# Лабораторна робота 7
+Додавання продукту
+![](lab_data/lab7/add_product.png)
+Список продуктів
+![](lab_data/lab7/product_list.png)
+Огляд продукту
+![](lab_data/lab7/product_view.png)
+Щміна продукту
+![](lab_data/lab7/product_edit.png)
+Видалення продукту
+![](lab_data/lab7/product_deletion.png)
+Тести сторінки продуктів
+![](lab_data/lab7/products_tests.png)

@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, TextAreaField, SubmitField, PasswordField, BooleanField, SelectField, DateTimeLocalField
-from wtforms.validators import DataRequired, Email, Length, Regexp
+from wtforms.validators import DataRequired, Email, Length, Regexp, ValidationError
 from datetime import datetime, UTC
 
 class ContactForm(FlaskForm):
@@ -64,3 +64,38 @@ class PostForm(FlaskForm):
     )
 
     submit = SubmitField('Submit')
+
+
+class ProductForm(FlaskForm):
+    name = StringField(
+        'Product Name',
+        validators=[
+            DataRequired(message="Product name is required"),
+            Length(min=2, max=100, message="Name must be between 2 and 100 characters")
+        ]
+    )
+
+    price = StringField(
+        'Price',
+        validators=[
+            DataRequired(message="Price is required")
+        ]
+    )
+
+    active = BooleanField('Active', default=True)
+
+    category_id = SelectField(
+        'Category',
+        coerce=int,
+        validators=[DataRequired(message="Category is required")]
+    )
+
+    submit = SubmitField('Submit')
+
+    def validate_price(self, field):
+        try:
+            price_value = float(field.data)
+            if price_value < 0:
+                raise ValidationError('Price must be a positive number')
+        except ValueError:
+            raise ValidationError('Price must be a valid number')

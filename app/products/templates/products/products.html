@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}All Products{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('products.static', filename='css/products.css') }}">
+{% endblock %}
+
+{% block content %}
+<h1>All Products</h1>
+<p><a href="{{ url_for('products.create_product') }}" class="btn btn-success">Add Product</a></p>
+
+{% if products %}
+<ul class="product-list">
+    {% for product in products %}
+    <li class="product-item">
+        <h3>{{ product.name }}</h3>
+        <div class="product-meta">
+            <span>Price: ${{ "%.2f"|format(product.price) }}</span> |
+            <span>Category: {{ product.category.name if product.category else 'No Category' }}</span> |
+            <span>Status: {% if product.active %}Active{% else %}Inactive{% endif %}</span>
+        </div>
+        <a href="{{ url_for('products.detail_product', id=product.id) }}" class="btn">View Product</a>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>No products available yet. <a href="{{ url_for('products.create_product') }}">Create your first product!</a></p>
+{% endif %}
+{% endblock %}

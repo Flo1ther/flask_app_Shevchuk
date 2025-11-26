@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('products.static', filename='css/products.css') }}">
+{% endblock %}
+
+{% block content %}
+<article>
+    <h1>{{ product.name }}</h1>
+    
+    <div class="product-meta">
+        <span>Price: ${{ "%.2f"|format(product.price) }}</span> | 
+        <span>Category: {{ product.category.name if product.category else 'No Category' }}</span> | 
+        <span>Status: {% if product.active %}Active{% else %}Inactive{% endif %}</span>
+    </div>
+
+    <div style="margin: 20px 0;">
+        <p><strong>Product ID:</strong> {{ product.id }}</p>
+        <p><strong>Price:</strong> ${{ "%.2f"|format(product.price) }}</p>
+        <p><strong>Category:</strong> {{ product.category.name if product.category else 'No Category' }}</p>
+        <p><strong>Status:</strong> {% if product.active %}Active{% else %}Inactive{% endif %}</p>
+    </div>
+
+    <div>
+        <a href="{{ url_for('products.update_product', id=product.id) }}" class="btn btn-warning">Edit</a>
+        <a href="{{ url_for('products.delete_product', id=product.id) }}" class="btn btn-danger">Delete</a>
+        <a href="{{ url_for('products.products') }}" class="btn">Back to Products</a>
+    </div>
+</article>
+{% endblock %}
