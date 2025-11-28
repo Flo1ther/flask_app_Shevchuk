@@ -1,6 +1,27 @@
+# Інструкція з запуску
+```sh
+# Сторення віртуального серидовища
+python -m venv .venv
+
+# Linux/MacOS:
+source venv/bin/activate
+
+# Windows:
+venv\Scripts\activate.bat
+
+# Встановлення модулів 
+python -m pip install requirements.txt
+
+# Запуск серверу
+python run.py
+
+# Запуск тестів
+python -m unittest discover -s tests -v
+```
+
 # Лабораторна робота 2
 Ієрархія проєкту
-```
+```text
 flask_app_shevchuk/
 |-- static/
 |   |-- css/
