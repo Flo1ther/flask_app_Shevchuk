@@ -24,7 +24,7 @@ class Post(db.Model):
 
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     user: Mapped["User"] = relationship("User", back_populates="posts")
 
     tags: Mapped[list["Tag"]] = relationship(

@@ -3,21 +3,16 @@ from . import products_bp
 from .models import Product, Category
 from app.models import db
 
-
 @products_bp.route('/')
 def products():
-    """Display all active products"""
     all_products = Product.query.filter_by(active=True).order_by(Product.name).all()
     return render_template('products/products.html', products=all_products)
 
-
 @products_bp.route('/create', methods=['GET', 'POST'])
 def create_product():
-    """Create a new product"""
     from app.forms import ProductForm
     form = ProductForm()
 
-    # Populate category choices
     categories = Category.query.order_by(Category.name).all()
     form.category_id.choices = [(0, '-- No Category --')] + [(c.id, c.name) for c in categories]
 
@@ -28,7 +23,8 @@ def create_product():
             name=form.name.data,
             price=form.price.data,
             active=form.active.data,
-            category_id=category_id
+            category_id=category_id,
+            user_id=None
         )
 
         db.session.add(new_product)
@@ -40,26 +36,16 @@ def create_product():
     return render_template('products/add_product.html', form=form, title='Create Product')
 
 
-@products_bp.route('/<int:id>')
-def detail_product(id):
-    """View specific product details"""
-    product = Product.query.get_or_404(id)
-    return render_template('products/detail_product.html', product=product)
-
-
 @products_bp.route('/<int:id>/update', methods=['GET', 'POST'])
 def update_product(id):
-    """Edit product"""
     from app.forms import ProductForm
     product = Product.query.get_or_404(id)
     form = ProductForm(obj=product)
 
-    # Populate category choices
     categories = Category.query.order_by(Category.name).all()
     form.category_id.choices = [(0, '-- No Category --')] + [(c.id, c.name) for c in categories]
 
     if request.method == 'GET':
-        # Set the current category or 0 if None
         form.category_id.data = product.category_id if product.category_id else 0
 
     if form.validate_on_submit():
@@ -67,6 +53,7 @@ def update_product(id):
         product.price = form.price.data
         product.active = form.active.data
         product.category_id = form.category_id.data if form.category_id.data != 0 else None
+        product.user_id = None
 
         db.session.commit()
 
@@ -78,7 +65,6 @@ def update_product(id):
 
 @products_bp.route('/<int:id>/delete', methods=['GET', 'POST'])
 def delete_product(id):
-    """Delete product"""
     product = Product.query.get_or_404(id)
 
     if request.method == 'POST':
@@ -88,5 +74,10 @@ def delete_product(id):
         flash('Product deleted successfully!', 'success')
         return redirect(url_for('products.products'))
 
-    # GET request - show confirmation page
     return render_template('products/delete_confirm.html', product=product)
+
+
+@products_bp.route('/<int:id>')
+def detail_product(id):
+    product = Product.query.get_or_404(id)
+    return render_template('products/detail_product.html', product=product)

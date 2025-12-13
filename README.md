@@ -181,3 +181,64 @@ if __name__ == "__main__":
 ![](lab_data/lab7/product_deletion.png)
 Тести сторінки продуктів
 ![](lab_data/lab7/products_tests.png)
+# Лабораторна робота 8
+
+## Структура моделі постів
+
+У цій лабораторній роботі реалізовано:
+
+- Модель `User` — користувачі сайту
+- Модель `Post` — дописи
+- Модель `Tag` — теги для постів
+- Зв'язок `Post.user` — кожен пост має автора
+- Зв'язок `Post.tags` — пост може мати декілька тегів
+
+### Приклад додавання даних через Flask Shell
+
+```python
+from app import create_app
+from app.models import db
+from app.users.models import User
+from app.posts.models import Post, Tag
+from datetime import datetime
+
+app = create_app()
+with app.app_context():
+    db.drop_all()
+    db.create_all()
+
+    # Користувачі
+    user1 = User(username="user1", email="user1@example.com", password="pass1")
+    user2 = User(username="user2", email="user2@example.com", password="pass2")
+    db.session.add_all([user1, user2])
+    db.session.commit()
+
+    # Теги
+    tag1 = Tag(name="Tech")
+    tag2 = Tag(name="News")
+    tag3 = Tag(name="Other")
+    db.session.add_all([tag1, tag2, tag3])
+    db.session.commit()
+
+    # Пости
+    post1 = Post(title="Post 1", content="Content 1", category="news", user=user1, posted=datetime.utcnow())
+    post1.tags = [tag1, tag2]
+
+    post2 = Post(title="Post 2", content="Content 2", category="tech", user=user2, posted=datetime.utcnow())
+    post2.tags = [tag2, tag3]
+
+    db.session.add_all([post1, post2])
+    db.session.commit()
+
+    # Перевірка
+    for post in Post.query.all():
+        print(f"Title: {post.title} | Author: {post.user.username} | Tags: {[tag.name for tag in post.tags]}")
+```
+Вивід усіх постів
+![](lab_data/lab8/all_posts_print.png)
+Створення поста(Кілька тегів)
+![](lab_data/lab8/post_create.png)
+Вікно поста
+![](lab_data/lab8/post_view.png)
+Тести
+![](lab_data/lab8/tests.png)

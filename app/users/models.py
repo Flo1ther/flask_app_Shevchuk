@@ -2,7 +2,6 @@ from app.models import db
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String
 
-
 class User(db.Model):
     __tablename__ = "users"
 
@@ -11,8 +10,9 @@ class User(db.Model):
     email: Mapped[str] = mapped_column(String(120), nullable=False, unique=True)
     password: Mapped[str] = mapped_column(String(255), nullable=False)
 
-    # двосторонній зв’язок з Post
+    # Двосторонній зв’язок з Post
     posts: Mapped[list["Post"]] = relationship(
+        "Post",
         back_populates="user",
         cascade="all, delete-orphan"
     )
