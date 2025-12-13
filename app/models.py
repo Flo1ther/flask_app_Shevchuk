@@ -15,3 +15,4 @@ db = SQLAlchemy(model_class=Base)
 
 from app.posts.models import Post
 from app.products.models import Product
+from app.users.models import User

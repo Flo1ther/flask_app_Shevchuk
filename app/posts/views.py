@@ -1,13 +1,13 @@
-from flask import render_template, request, redirect, url_for, flash, session
+from flask import render_template, request, redirect, url_for, flash
 from . import posts_bp
-from .models import Post
+from .models import Post, Tag
 from app.forms import PostForm
 from app.models import db
 
 
 @posts_bp.route('/post')
 def posts():
-    """Відображення списку всіх видимих постів за датою публікації (спадання)"""
+    """Відображення списку всіх активних постів за датою публікації"""
     all_posts = Post.query.filter_by(is_active=True).order_by(Post.posted.desc()).all()
     return render_template('posts.html', posts=all_posts)
 
@@ -15,20 +15,24 @@ def posts():
 @posts_bp.route('/post/create', methods=['GET', 'POST'])
 def create_post():
     """Створення нового поста"""
+
     form = PostForm()
+    form.set_author_choices()
+    form.set_tag_choices()
 
     if form.validate_on_submit():
-        # Отримуємо автора з сесії або встановлюємо 'Anonymous'
-        author = session.get('username', 'Anonymous')
-
         new_post = Post(
             title=form.title.data,
             content=form.content.data,
             is_active=form.is_active.data,
             posted=form.publish_date.data,
             category=form.category.data,
-            author=author
+            user_id=form.user_id.data
         )
+
+        # Tags
+        selected_tags = Tag.query.filter(Tag.id.in_(form.tags.data or [])).all()
+        new_post.tags = selected_tags
 
         db.session.add(new_post)
         db.session.commit()
@@ -49,20 +53,30 @@ def detail_post(id):
 @posts_bp.route('/post/<int:id>/update', methods=['GET', 'POST'])
 def update_post(id):
     """Редагування поста"""
+
     post = Post.query.get_or_404(id)
     form = PostForm(obj=post)
+    form.set_author_choices()
+    form.set_tag_choices()
 
     if request.method == 'GET':
-        # Вручну ініціалізуємо publish_date, оскільки назва атрибута в моделі інша (posted)
         form.publish_date.data = post.posted
+        form.user_id.data = post.user_id
+        form.tags.data = [t.id for t in post.tags]
 
     if form.validate_on_submit():
-        form.populate_obj(post)
-        # Вручну оновлюємо posted, оскільки populate_obj не зробить це автоматично
+        post.title = form.title.data
+        post.content = form.content.data
+        post.is_active = form.is_active.data
+        post.category = form.category.data
         post.posted = form.publish_date.data
+        post.user_id = form.user_id.data
+
+        # Tags
+        selected_tags = Tag.query.filter(Tag.id.in_(form.tags.data or [])).all()
+        post.tags = selected_tags
 
         db.session.commit()
-
         flash('Post updated successfully!', 'success')
         return redirect(url_for('posts.detail_post', id=post.id))
 
@@ -72,6 +86,7 @@ def update_post(id):
 @posts_bp.route('/post/<int:id>/delete', methods=['GET', 'POST'])
 def delete_post(id):
     """Видалення поста"""
+
     post = Post.query.get_or_404(id)
 
     if request.method == 'POST':
@@ -81,5 +96,4 @@ def delete_post(id):
         flash('Post deleted successfully!', 'success')
         return redirect(url_for('posts.posts'))
 
-    # GET запит - показуємо сторінку підтвердження
     return render_template('delete_confirm.html', post=post)

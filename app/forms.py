@@ -1,7 +1,11 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, TextAreaField, SubmitField, PasswordField, BooleanField, SelectField, DateTimeLocalField
+from wtforms import StringField, TextAreaField, SubmitField, PasswordField, BooleanField, SelectField, DateTimeLocalField, SelectMultipleField
 from wtforms.validators import DataRequired, Email, Length, Regexp, ValidationError
 from datetime import datetime, UTC
+
+from app.users.models import User
+from app.posts.models import Tag
+
 
 class ContactForm(FlaskForm):
     name = StringField("Ім’я", validators=[DataRequired(), Length(min=4, max=10, message="Ім’я повинно містити від 4 до 10 символів.")])
@@ -63,7 +67,26 @@ class PostForm(FlaskForm):
         validators=[DataRequired(message="Category is required")]
     )
 
+    user_id = SelectField(
+        'Author',
+        coerce=int,
+        validators=[DataRequired(message="Author is required")]
+    )
+
+    tags = SelectMultipleField(
+        'Tags',
+        coerce=int,
+        validators=[DataRequired(message="Select at least one tag")]
+    )
+
     submit = SubmitField('Submit')
+
+    def set_author_choices(self):
+        self.user_id.choices = [(u.id, u.username) for u in User.query.all()]
+
+    def set_tag_choices(self):
+        self.tags.choices = [(t.id, t.name) for t in Tag.query.all()]
+
 
 
 class ProductForm(FlaskForm):

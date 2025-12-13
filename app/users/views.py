@@ -1,6 +1,5 @@
 from flask import render_template, request, redirect, url_for, flash, session, make_response
 from loguru import logger
-from app.forms import LoginForm
 from . import users_bp
 
 VALID_USERNAME = "admin"
@@ -19,6 +18,7 @@ def admin_page():
 logger.add("logs/auth.log", format="{time} {level} {message}", level="INFO")
 @users_bp.route("/login", methods=["GET", "POST"])
 def login():
+    from app.forms import LoginForm
     form = LoginForm()
 
     if form.validate_on_submit():

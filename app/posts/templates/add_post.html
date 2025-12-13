@@ -4,9 +4,15 @@
 {% block content %}
 
 <h2>{{ title }}</h2>
-
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
 <form method="POST" novalidate>
-    {{ form.csrf_token }}
+    {{ form.hidden_tag() }}
 
     <section>
         {{ render_field(form.title) }}
@@ -26,6 +32,24 @@
 
     <section>
         {{ render_field(form.is_active) }}
+    </section>
+
+    <section>
+        {{ render_field(form.user_id) }}
+    </section>
+
+    <section>
+        <label for="{{ form.tags.id }}">Tags</label>
+       <select name="{{ form.tags.name }}" id="{{ form.tags.id }}" multiple>
+    {% set selected_tags = form.tags.data or [] %}
+    {% for value, label in form.tags.choices %}
+        <option value="{{ value }}"
+            {% if value in selected_tags %}selected{% endif %}>
+            {{ label }}
+        </option>
+    {% endfor %}
+</select>
+
     </section>
 
     <section>

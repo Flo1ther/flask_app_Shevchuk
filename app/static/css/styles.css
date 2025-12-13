@@ -172,3 +172,30 @@ button[type=submit]:hover {
     display: flex;
     justify-content: space-around;
 }
+
+.post-tags {
+    margin: 10px 0;
+}
+
+.post-tags strong {
+    margin-right: 5px;
+    font-weight: 600;
+}
+
+.post-tags .badge {
+    display: inline-block;
+    padding: 5px 10px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-right: 5px;
+    margin-bottom: 5px;
+    border-radius: 0.25rem;
+    background-color: #4CAF50;
+    color: white;
+    transition: background-color 0.2s;
+}
+
+.post-tags .badge:hover {
+    background-color: #45a049;
+    cursor: pointer;
+}
