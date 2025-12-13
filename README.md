@@ -256,3 +256,9 @@ with app.app_context():
 Тести
 ![](lab_data/lab9/tests.png)
 
+# Лабораторна робота 10
+Профіль
+![](lab_data/lab10/profile.png)
+Зміна паролю
+![](lab_data/lab9/change_password.png)
+

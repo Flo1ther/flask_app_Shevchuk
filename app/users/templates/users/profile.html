@@ -1,58 +1,87 @@
 {% extends "base.html" %}
-
 {% block content %}
-<h2>Welcome, {{ current_user.username }}</h2>
 
+<h2>User Profile</h2>
 
+<div style="display:flex; gap:20px; align-items:center; margin-bottom:20px;">
+    <img
+        src="{{ url_for('static', filename='images/profile_pic/' + current_user.image) }}"
+        alt="Profile picture"
+        style="width:150px;height:150px;border-radius:50%;object-fit:cover;"
+    >
+
+    <div>
+        <p><strong>Username:</strong> {{ current_user.username }}</p>
+        <p><strong>Email:</strong> {{ current_user.email }}</p>
+
+        {% if current_user.about_me %}
+            <p><strong>About me:</strong> {{ current_user.about_me }}</p>
+        {% endif %}
+    </div>
+</div>
 
 <hr>
 
-<h3>Add a Cookie</h3>
-<form method="POST" action="{{ url_for('users.add_cookie') }}">
-    <label>Key:</label>
-    <input type="text" name="key" required>
+<h3>Edit profile</h3>
 
-    <label>Value:</label>
-    <input type="text" name="value" required>
+<form method="POST">
+    {{ form.hidden_tag() }}
 
-    <button type="submit">Add Cookie</button>
+    <div style="margin-bottom:10px;">
+        {{ form.username.label }}<br>
+        {{ form.username(size=32) }}
+        {% for error in form.username.errors %}
+            <div style="color:red;">{{ error }}</div>
+        {% endfor %}
+    </div>
+
+    <div style="margin-bottom:10px;">
+        {{ form.email.label }}<br>
+        {{ form.email(size=32) }}
+        {% for error in form.email.errors %}
+            <div style="color:red;">{{ error }}</div>
+        {% endfor %}
+    </div>
+
+    <div style="margin-bottom:10px;">
+        {{ form.about_me.label }}<br>
+        {{ form.about_me(rows=4, cols=40) }}
+        {% for error in form.about_me.errors %}
+            <div style="color:red;">{{ error }}</div>
+        {% endfor %}
+    </div>
+
+    {{ form.submit() }}
 </form>
 
 <hr>
 
-<h3>Delete a Cookie</h3>
-<form method="POST" action="{{ url_for('users.delete_cookie') }}">
-    <label>Key:</label>
-    <input type="text" name="key" required>
+<h3>User actions</h3>
 
-    <button type="submit">Delete Cookie</button>
-</form>
+<div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <a href="{{ url_for('users.users_list') }}">
+        <button type="button">Users list</button>
+    </a>
 
-<form method="POST" action="{{ url_for('users.delete_all_cookies') }}">
-    <button type="submit" style="margin-top: 10px; background:red; color:white;">
-        Delete ALL Cookies
-    </button>
-</form>
+    <a href="{{ url_for('users.change_password') }}">
+        <button type="button">Change password</button>
+    </a>
+
+    <a href="{{ url_for('users.logout') }}">
+        <button type="button" style="background:#444; color:white;">
+            Logout
+        </button>
+    </a>
+</div>
 
 <hr>
 
-<h3>Your cookies:</h3>
-
-<table border="1">
-    <tr><th>Key</th><th>Value</th></tr>
-    {% for key, value in cookies.items() %}
-        <tr><td>{{ key }}</td><td>{{ value }}</td></tr>
-    {% endfor %}
-</table>
-
-<h3>Theme:</h3>
-
+<h3>Theme</h3>
 <a href="{{ url_for('users.set_theme', theme='light') }}">
-    <button type="button">Light Theme</button>
+    <button type="button">Light</button>
 </a>
-
 <a href="{{ url_for('users.set_theme', theme='dark') }}">
-    <button type="button">Dark Theme</button>
+    <button type="button">Dark</button>
 </a>
 
 {% endblock %}

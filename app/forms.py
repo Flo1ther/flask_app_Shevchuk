@@ -1,16 +1,43 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, TextAreaField, SubmitField, PasswordField, BooleanField, SelectField, DateTimeLocalField, SelectMultipleField
-from wtforms.validators import DataRequired, Email, Length, Regexp, ValidationError, EqualTo
+from wtforms import (
+    StringField,
+    TextAreaField,
+    SubmitField,
+    PasswordField,
+    BooleanField,
+    SelectField,
+    DateTimeLocalField,
+    SelectMultipleField
+)
+from wtforms.validators import (
+    DataRequired,
+    Email,
+    Length,
+    Regexp,
+    ValidationError,
+    EqualTo
+)
+from flask_wtf.file import FileField, FileAllowed
 from datetime import datetime, UTC
 
 from app.posts.models import Tag
 
 
 class ContactForm(FlaskForm):
-    name = StringField("Ім’я", validators=[DataRequired(), Length(min=4, max=10, message="Ім’я повинно містити від 4 до 10 символів.")])
-    email = StringField("Email", validators=[DataRequired(), Email(message="Невірний формат email.")])
-    phone = StringField("Phone", validators=[Regexp(r"^\+380\d{9}$", message="Телефон повинен бути у форматі +380XXXXXXXXX")])
-    subject = SelectField( "Тема",
+    name = StringField(
+        "Ім’я",
+        validators=[DataRequired(), Length(min=4, max=10)]
+    )
+    email = StringField(
+        "Email",
+        validators=[DataRequired(), Email()]
+    )
+    phone = StringField(
+        "Phone",
+        validators=[Regexp(r"^\+380\d{9}$")]
+    )
+    subject = SelectField(
+        "Тема",
         choices=[
             ("support", "Підтримка"),
             ("business", "Бізнес запит"),
@@ -18,7 +45,10 @@ class ContactForm(FlaskForm):
         ],
         validators=[DataRequired()]
     )
-    message = TextAreaField("Повідомлення", validators=[DataRequired(), Length(min=10)])
+    message = TextAreaField(
+        "Повідомлення",
+        validators=[DataRequired(), Length(min=10)]
+    )
     submit = SubmitField("Надіслати")
 
 
@@ -27,6 +57,7 @@ class LoginForm(FlaskForm):
     password = PasswordField("Password", validators=[DataRequired()])
     remember = BooleanField("Запам’ятати мене")
     submit = SubmitField("Увійти")
+
 
 class RegistrationForm(FlaskForm):
     username = StringField(
@@ -58,57 +89,99 @@ class RegistrationForm(FlaskForm):
             raise ValidationError("Email already exists")
 
 
+class UpdateAccountForm(FlaskForm):
+    username = StringField(
+        "Username",
+        validators=[DataRequired(), Length(min=3, max=50)]
+    )
+
+    email = StringField(
+        "Email",
+        validators=[DataRequired(), Email()]
+    )
+
+    about_me = TextAreaField(
+        "About me",
+        validators=[Length(max=140)]
+    )
+
+    image = FileField(
+        "Update Profile Picture",
+        validators=[FileAllowed(["jpg", "jpeg", "png"])]
+    )
+
+    submit = SubmitField("Update profile")
+
+    def validate_email(self, email):
+        from flask_login import current_user
+        from app.users.models import User
+
+        if email.data != current_user.email:
+            if User.query.filter_by(email=email.data).first():
+                raise ValidationError("Email already exists")
+
+
+class ChangePasswordForm(FlaskForm):
+    current_password = PasswordField(
+        "Current Password",
+        validators=[DataRequired()]
+    )
+
+    new_password = PasswordField(
+        "New Password",
+        validators=[DataRequired(), Length(min=6)]
+    )
+
+    confirm_password = PasswordField(
+        "Confirm Password",
+        validators=[DataRequired(), EqualTo("new_password")]
+    )
+
+    submit = SubmitField("Change Password")
+
 
 class PostForm(FlaskForm):
     title = StringField(
-        'Title',
-        validators=[
-            DataRequired(message="Title is required"),
-            Length(min=3, max=150, message="Title must be between 3 and 150 characters")
-        ]
+        "Title",
+        validators=[DataRequired(), Length(min=3, max=150)]
     )
-
     content = TextAreaField(
-        'Content',
-        validators=[
-            DataRequired(message="Content is required"),
-            Length(min=10, message="Content must be at least 10 characters long")
-        ]
+        "Content",
+        validators=[DataRequired(), Length(min=10)]
     )
-
-    is_active = BooleanField('Visible', default=True)
+    is_active = BooleanField("Visible", default=True)
 
     publish_date = DateTimeLocalField(
-        'Publish Date',
-        format='%Y-%m-%dT%H:%M',
+        "Publish Date",
+        format="%Y-%m-%dT%H:%M",
         default=datetime.now(UTC),
-        validators=[DataRequired(message="Publish date is required")]
+        validators=[DataRequired()]
     )
 
     category = SelectField(
-        'Category',
+        "Category",
         choices=[
-            ('news', 'News'),
-            ('publication', 'Publication'),
-            ('tech', 'Tech'),
-            ('other', 'Other')
+            ("news", "News"),
+            ("publication", "Publication"),
+            ("tech", "Tech"),
+            ("other", "Other")
         ],
-        validators=[DataRequired(message="Category is required")]
+        validators=[DataRequired()]
     )
 
     user_id = SelectField(
-        'Author',
+        "Author",
         coerce=int,
-        validators=[DataRequired(message="Author is required")]
+        validators=[DataRequired()]
     )
 
     tags = SelectMultipleField(
-        'Tags',
+        "Tags",
         coerce=int,
-        validators=[DataRequired(message="Select at least one tag")]
+        validators=[DataRequired()]
     )
 
-    submit = SubmitField('Submit')
+    submit = SubmitField("Submit")
 
     def set_author_choices(self):
         from app.users.models import User
@@ -118,37 +191,24 @@ class PostForm(FlaskForm):
         self.tags.choices = [(t.id, t.name) for t in Tag.query.all()]
 
 
-
 class ProductForm(FlaskForm):
     name = StringField(
-        'Product Name',
-        validators=[
-            DataRequired(message="Product name is required"),
-            Length(min=2, max=100, message="Name must be between 2 and 100 characters")
-        ]
+        "Product Name",
+        validators=[DataRequired(), Length(min=2, max=100)]
     )
-
-    price = StringField(
-        'Price',
-        validators=[
-            DataRequired(message="Price is required")
-        ]
-    )
-
-    active = BooleanField('Active', default=True)
-
+    price = StringField("Price", validators=[DataRequired()])
+    active = BooleanField("Active", default=True)
     category_id = SelectField(
-        'Category',
+        "Category",
         coerce=int,
-        validators=[DataRequired(message="Category is required")]
+        validators=[DataRequired()]
     )
-
-    submit = SubmitField('Submit')
+    submit = SubmitField("Submit")
 
     def validate_price(self, field):
         try:
-            price_value = float(field.data)
-            if price_value < 0:
-                raise ValidationError('Price must be a positive number')
+            price = float(field.data)
+            if price < 0:
+                raise ValidationError("Price must be positive")
         except ValueError:
-            raise ValidationError('Price must be a valid number')
+            raise ValidationError("Price must be a number")

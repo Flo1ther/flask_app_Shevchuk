@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from flask import (
     render_template,
     request,
@@ -7,14 +9,33 @@ from flask import (
     session,
     make_response
 )
+
 from loguru import logger
+from flask_login import (
+    login_user,
+    logout_user,
+    login_required,
+    current_user
+)
 
 from . import users_bp
 from app.users.models import User
-from app.forms import LoginForm, RegistrationForm
+from app.forms import (
+    LoginForm,
+    RegistrationForm,
+    UpdateAccountForm,
+    ChangePasswordForm
+)
 from app.models import db
 
-from flask_login import login_user, logout_user, login_required, current_user
+
+
+@users_bp.before_request
+def update_last_seen():
+    if current_user.is_authenticated:
+        current_user.last_seen = datetime.now(timezone.utc)
+        db.session.commit()
+
 
 
 @users_bp.route("/hi/<name>")
@@ -33,11 +54,12 @@ def admin_page():
     )
 
 
+logger.add(
+    "logs/auth.log",
+    format="{time} {level} {message}",
+    level="INFO"
+)
 
-logger.add("logs/auth.log", format="{time} {level} {message}", level="INFO")
-
-
-from flask_login import login_user
 
 @users_bp.route("/login", methods=["GET", "POST"])
 def login():
@@ -59,10 +81,6 @@ def login():
     return render_template("users/login.html", form=form)
 
 
-
-
-from flask_login import logout_user
-
 @users_bp.route("/logout")
 @login_required
 def logout():
@@ -72,17 +90,50 @@ def logout():
 
 
 
-
-from flask_login import login_required, current_user
-
-@users_bp.route("/profile")
+@users_bp.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile():
+    form = UpdateAccountForm()
+
+    if request.method == "GET":
+        form.username.data = current_user.username
+        form.email.data = current_user.email
+        form.about_me.data = current_user.about_me
+
+    if form.validate_on_submit():
+        current_user.username = form.username.data
+        current_user.email = form.email.data
+        current_user.about_me = form.about_me.data
+
+        db.session.commit()
+        flash("Profile updated successfully", "success")
+        return redirect(url_for("users.profile"))
+
     return render_template(
         "users/profile.html",
-        user=current_user,
+        form=form,
         cookies=request.cookies
     )
+
+
+
+@users_bp.route("/change_password", methods=["GET", "POST"])
+@login_required
+def change_password():
+    form = ChangePasswordForm()
+
+    if form.validate_on_submit():
+        if not current_user.check_password(form.current_password.data):
+            flash("Current password is incorrect", "error")
+            return redirect(url_for("users.change_password"))
+
+        current_user.set_password(form.new_password.data)
+        db.session.commit()
+
+        flash("Password changed successfully", "success")
+        return redirect(url_for("users.profile"))
+
+    return render_template("users/change_password.html", form=form)
 
 
 
@@ -90,6 +141,7 @@ def profile():
 def register():
     if current_user.is_authenticated:
         return redirect(url_for("users.profile"))
+
     form = RegistrationForm()
 
     if form.validate_on_submit():
@@ -155,7 +207,6 @@ def delete_all_cookies():
     return resp
 
 
-
 @users_bp.route("/set_theme/<theme>")
 def set_theme(theme):
     if "username" not in session:
@@ -169,6 +220,7 @@ def set_theme(theme):
     session["theme"] = theme
     flash(f"Theme changed to {theme}.", "info")
     return redirect(url_for("users.profile"))
+
 
 @users_bp.route("/list")
 @login_required
