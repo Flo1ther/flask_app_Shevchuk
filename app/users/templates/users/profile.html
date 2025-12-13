@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h2>Welcome, {{ user }}</h2>
+<h2>Welcome, {{ current_user.username }}</h2>
 
-<a href="{{ url_for('users.logout') }}">Logout</a>
+
 
 <hr>
 

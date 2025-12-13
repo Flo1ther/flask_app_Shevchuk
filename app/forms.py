@@ -1,9 +1,8 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, TextAreaField, SubmitField, PasswordField, BooleanField, SelectField, DateTimeLocalField, SelectMultipleField
-from wtforms.validators import DataRequired, Email, Length, Regexp, ValidationError
+from wtforms.validators import DataRequired, Email, Length, Regexp, ValidationError, EqualTo
 from datetime import datetime, UTC
 
-from app.users.models import User
 from app.posts.models import Tag
 
 
@@ -28,6 +27,36 @@ class LoginForm(FlaskForm):
     password = PasswordField("Password", validators=[DataRequired()])
     remember = BooleanField("Запам’ятати мене")
     submit = SubmitField("Увійти")
+
+class RegistrationForm(FlaskForm):
+    username = StringField(
+        "Username",
+        validators=[DataRequired(), Length(min=3, max=50)]
+    )
+    email = StringField(
+        "Email",
+        validators=[DataRequired(), Email()]
+    )
+    password = PasswordField(
+        "Password",
+        validators=[DataRequired(), Length(min=6)]
+    )
+    confirm_password = PasswordField(
+        "Confirm Password",
+        validators=[DataRequired(), EqualTo("password")]
+    )
+    submit = SubmitField("Register")
+
+    def validate_username(self, username):
+        from app.users.models import User
+        if User.query.filter_by(username=username.data).first():
+            raise ValidationError("Username already exists")
+
+    def validate_email(self, email):
+        from app.users.models import User
+        if User.query.filter_by(email=email.data).first():
+            raise ValidationError("Email already exists")
+
 
 
 class PostForm(FlaskForm):
@@ -82,6 +111,7 @@ class PostForm(FlaskForm):
     submit = SubmitField('Submit')
 
     def set_author_choices(self):
+        from app.users.models import User
         self.user_id.choices = [(u.id, u.username) for u in User.query.all()]
 
     def set_tag_choices(self):

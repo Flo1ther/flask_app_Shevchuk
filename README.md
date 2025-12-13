@@ -181,6 +181,7 @@ if __name__ == "__main__":
 ![](lab_data/lab7/product_deletion.png)
 Тести сторінки продуктів
 ![](lab_data/lab7/products_tests.png)
+
 # Лабораторна робота 8
 
 ## Структура моделі постів
@@ -242,3 +243,16 @@ with app.app_context():
 ![](lab_data/lab8/post_view.png)
 Тести
 ![](lab_data/lab8/tests.png)
+
+# Лабораторна робота 9
+Перевірка хешу пароля
+![](lab_data/lab9/pass_check.png)
+Перевірка логіну
+![](lab_data/lab9/user_login_first.png)
+Профіль
+![](lab_data/lab9/profile.png)
+Список користувачів
+![](lab_data/lab9/user_list.png)
+Тести
+![](lab_data/lab9/tests.png)
+

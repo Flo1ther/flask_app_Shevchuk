@@ -1,9 +1,21 @@
-from flask import render_template, request, redirect, url_for, flash, session, make_response
+from flask import (
+    render_template,
+    request,
+    redirect,
+    url_for,
+    flash,
+    session,
+    make_response
+)
 from loguru import logger
-from . import users_bp
 
-VALID_USERNAME = "admin"
-VALID_PASSWORD = "12345"
+from . import users_bp
+from app.users.models import User
+from app.forms import LoginForm, RegistrationForm
+from app.models import db
+
+from flask_login import login_user, logout_user, login_required, current_user
+
 
 @users_bp.route("/hi/<name>")
 def greetings(name):
@@ -13,60 +25,100 @@ def greetings(name):
 
 @users_bp.route("/admin")
 def admin_page():
-    return render_template("users/hi.html", role="ADMINISTRATOR", name="ADMINISTRATOR", age=45)
+    return render_template(
+        "users/hi.html",
+        role="ADMINISTRATOR",
+        name="ADMINISTRATOR",
+        age=45
+    )
+
+
 
 logger.add("logs/auth.log", format="{time} {level} {message}", level="INFO")
+
+
+from flask_login import login_user
+
 @users_bp.route("/login", methods=["GET", "POST"])
 def login():
-    from app.forms import LoginForm
     form = LoginForm()
 
     if form.validate_on_submit():
-        logger.info(f"{form.username.data} ({form.password.data}): {form.remember.data}")
+        user = User.query.filter(
+            (User.username == form.username.data) |
+            (User.email == form.username.data)
+        ).first()
 
-        if form.username.data == VALID_USERNAME and form.password.data == VALID_PASSWORD:
-
-            session["user"] = form.username.data
-            flash(
-                f"Вітаю, {form.username.data}! Remember = {form.remember.data}",
-                "success"
-            )
+        if user and user.check_password(form.password.data):
+            login_user(user)
+            flash("Login successful", "success")
             return redirect(url_for("users.profile"))
-        else:
-            flash("Невірні дані!", "error")
-            return redirect(url_for("users.login"))
+
+        flash("Invalid username/email or password", "error")
 
     return render_template("users/login.html", form=form)
 
 
-@users_bp.route("/profile")
-def profile():
-    if "user" not in session:
-        flash("You must log in first!", "error")
-        return redirect(url_for("users.login"))
 
-    return render_template("users/profile.html",
-                           user=session["user"],
-                           cookies=request.cookies)
 
+from flask_login import logout_user
 
 @users_bp.route("/logout")
+@login_required
 def logout():
-    session.pop("user", None)
-    flash("Logged out!", "info")
+    logout_user()
+    flash("Logged out", "info")
     return redirect(url_for("users.login"))
+
+
+
+
+from flask_login import login_required, current_user
+
+@users_bp.route("/profile")
+@login_required
+def profile():
+    return render_template(
+        "users/profile.html",
+        user=current_user,
+        cookies=request.cookies
+    )
+
+
+
+@users_bp.route("/register", methods=["GET", "POST"])
+def register():
+    if current_user.is_authenticated:
+        return redirect(url_for("users.profile"))
+    form = RegistrationForm()
+
+    if form.validate_on_submit():
+        user = User(
+            username=form.username.data,
+            email=form.email.data
+        )
+        user.set_password(form.password.data)
+
+        db.session.add(user)
+        db.session.commit()
+
+        flash("Registration successful", "success")
+        return redirect(url_for("users.login"))
+
+    return render_template("users/register.html", form=form)
+
 
 
 @users_bp.route("/add_cookie", methods=["POST"])
 def add_cookie():
-    if "user" not in session:
+    if "username" not in session:
         flash("Please log in first.", "error")
         return redirect(url_for("users.login"))
 
     key = request.form.get("key")
     value = request.form.get("value")
 
-    resp = make_response(redirect(url_for('users.profile')))
+    resp = make_response(redirect(url_for("users.profile")))
     resp.set_cookie(key, value)
 
     flash(f"Cookie '{key}' added!", "success")
@@ -75,13 +127,13 @@ def add_cookie():
 
 @users_bp.route("/delete_cookie", methods=["POST"])
 def delete_cookie():
-    if "user" not in session:
+    if "username" not in session:
         flash("Please log in first.", "error")
         return redirect(url_for("users.login"))
 
     key = request.form.get("key")
 
-    resp = make_response(redirect(url_for('users.profile')))
+    resp = make_response(redirect(url_for("users.profile")))
     resp.set_cookie(key, "", expires=0)
 
     flash(f"Cookie '{key}' deleted.", "info")
@@ -90,11 +142,11 @@ def delete_cookie():
 
 @users_bp.route("/delete_all_cookies", methods=["POST"])
 def delete_all_cookies():
-    if "user" not in session:
+    if "username" not in session:
         flash("Please log in first.", "error")
         return redirect(url_for("users.login"))
 
-    resp = make_response(redirect(url_for('users.profile')))
+    resp = make_response(redirect(url_for("users.profile")))
 
     for key in request.cookies.keys():
         resp.set_cookie(key, "", expires=0)
@@ -103,9 +155,10 @@ def delete_all_cookies():
     return resp
 
 
+
 @users_bp.route("/set_theme/<theme>")
 def set_theme(theme):
-    if "user" not in session:
+    if "username" not in session:
         flash("Please log in first.", "error")
         return redirect(url_for("users.login"))
 
@@ -116,3 +169,15 @@ def set_theme(theme):
     session["theme"] = theme
     flash(f"Theme changed to {theme}.", "info")
     return redirect(url_for("users.profile"))
+
+@users_bp.route("/list")
+@login_required
+def users_list():
+    users = User.query.all()
+    count = len(users)
+
+    return render_template(
+        "users/users_list.html",
+        users=users,
+        count=count
+    )
